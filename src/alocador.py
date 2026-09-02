@@ -68,17 +68,14 @@ class Alocador:
 
     def _executar(self, num_passos=10000, peso_vertical=1.0, peso_horizontal=1.0, peso_distribuicao=1.0, temp_inicial=100.0, resfriamento=0.995):
         inicio = time.time()
-        
-        # Pre-calcula contagem de designacoes predefinidas
-        designacoes_predefinidas_counts = self._contar_designacoes_predefinidas_por_pessoa()
 
         # Solução inicial
         atual_solucao = self._alocar()
-        
+
         # Scores iniciais
         score_v = self._quantificar_variancia_vertical(atual_solucao)
         score_h = self._quantificar_variancia_horizontal(atual_solucao)
-        score_d = self._quantificar_variancia_distribuicao(atual_solucao, designacoes_predefinidas_counts)
+        score_d = self._quantificar_variancia_distribuicao(atual_solucao)
         atual_score = (score_v * peso_vertical) + (score_h * peso_horizontal) + (score_d * peso_distribuicao)
         
         if self._debug:
@@ -97,7 +94,7 @@ class Alocador:
             
             score_v_viz = self._quantificar_variancia_vertical(vizinho)
             score_h_viz = self._quantificar_variancia_horizontal(vizinho)
-            score_d_viz = self._quantificar_variancia_distribuicao(vizinho, designacoes_predefinidas_counts)
+            score_d_viz = self._quantificar_variancia_distribuicao(vizinho)
             vizinho_score = (score_v_viz * peso_vertical) + (score_h_viz * peso_horizontal) + (score_d_viz * peso_distribuicao)
             
             delta = vizinho_score - atual_score
@@ -318,33 +315,19 @@ class Alocador:
             
         return np.mean(variancias) if variancias else 0
     
-    def _contar_designacoes_predefinidas_por_pessoa(self):
-        counts = {p: 0 for p in self.config.pessoas.keys()}
-        for dt, assignments in self.designacoes_predefinidas.items():
-            for assignment in assignments:
-                pessoa = assignment['pessoa']
-                tipo = assignment['tipo']
-                
-                if self.config.tipos_designacoes_predefinidas[tipo].get('desconsiderar_ao_contar_designacoes'):
-                    continue
-
-                if pessoa in counts:
-                    counts[pessoa] += 1
-        return counts
-
-    def _quantificar_variancia_distribuicao(self, df, designacoes_predefinidas_counts):
+    def _quantificar_variancia_distribuicao(self, df):
         # Count occurrences in the current solution
         solution_counts = pd.Series(df.values.flatten()).value_counts()
-        
-        # Combine with designacoes_predefinidas counts and normalize by weight
+
+        # Normaliza contagens por peso
         normalized_counts = []
         for pessoa_key, pessoa_data in self.config.pessoas.items():
             funcoes_eligible = [f for f, data in self.config.funcoes.items() if pessoa_key in data['pessoas']]
             if not funcoes_eligible:
                 continue
 
-            count = solution_counts.get(pessoa_key, 0) + designacoes_predefinidas_counts.get(pessoa_key, 0)
-            
+            count = solution_counts.get(pessoa_key, 0)
+
             # Obter peso (padrão 1.0 se não existir)
             peso = pessoa_data.get('peso', 1.0)
             

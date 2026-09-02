@@ -96,57 +96,46 @@ class TestAlocador(unittest.TestCase):
 
     def test_quantificar_variancia_distribuicao(self):
         # Cenário:
-        # pessoa1: 2 no df + 1 predefinida = 3 total
-        # pessoa2: 1 no df + 3 predefinidas = 4 total
-        
+        # pessoa1: 2 no df
+        # pessoa2: 1 no df
+
         data = {
             'funcao1': ['pessoa1', 'pessoa1', 'pessoa2'],
             'funcao2': ['other', 'other', 'other']
         }
         df = pd.DataFrame(data)
-        
-        predefined_counts = {
-            'pessoa1': 1,
-            'pessoa2': 3
-        }
-        
+
         # Esperado:
-        # pessoa1 total: 2 + 1 = 3
-        # pessoa2 total: 1 + 3 = 4
-        # Var([3, 4]) = 0.25
-        
-        score = self.alocador._quantificar_variancia_distribuicao(df, predefined_counts)
+        # pessoa1 total: 2
+        # pessoa2 total: 1
+        # Var([2, 1]) = 0.25
+
+        score = self.alocador._quantificar_variancia_distribuicao(df)
         self.assertAlmostEqual(score, 0.25)
 
     def test_quantificar_variancia_distribuicao_perfect(self):
         # Cenário: Distribuição perfeita
-        # pessoa1: 2 no df + 2 predefinidas = 4
-        # pessoa2: 4 no df + 0 predefinidas = 4
-        
+        # pessoa1: 2 no df
+        # pessoa2: 2 no df
+
         data = {
             'funcao1': ['pessoa1', 'pessoa1', 'pessoa2', 'pessoa2'],
-            'funcao2': ['pessoa2', 'pessoa2', 'other', 'other']
+            'funcao2': ['other', 'other', 'other', 'other']
         }
         df = pd.DataFrame(data)
-        
-        predefined_counts = {
-            'pessoa1': 2,
-            'pessoa2': 0
-        }
-        
+
         # Esperado:
-        # pessoa1 total: 2 + 2 = 4
-        # pessoa2 total: 4 + 0 = 4
-        # Var([4, 4]) = 0
-        
-        score = self.alocador._quantificar_variancia_distribuicao(df, predefined_counts)
+        # pessoa1 total: 2
+        # pessoa2 total: 2
+        # Var([2, 2]) = 0
+
+        score = self.alocador._quantificar_variancia_distribuicao(df)
         self.assertAlmostEqual(score, 0.0)
 
     def test_quantificar_variancia_distribuicao_ignora_pessoa_sem_funcao_elegivel(self):
         # Cenário: pessoa3 existe no cadastro mas não está elegível para
         # nenhuma função (não aparece em funcao1 nem funcao2). Ela deve
-        # ser ignorada no cálculo, mesmo tendo contagem alta em designações
-        # predefinidas, pois nunca poderia receber uma designação de fato.
+        # ser ignorada no cálculo, pois nunca poderia receber uma designação de fato.
         self.mock_config.pessoas = {
             'pessoa1': {'nome': 'Pessoa 1'},
             'pessoa2': {'nome': 'Pessoa 2'},
@@ -156,22 +145,16 @@ class TestAlocador(unittest.TestCase):
 
         data = {
             'funcao1': ['pessoa1', 'pessoa1', 'pessoa2', 'pessoa2'],
-            'funcao2': ['pessoa2', 'pessoa2', 'other', 'other']
+            'funcao2': ['other', 'other', 'other', 'other']
         }
         df = pd.DataFrame(data)
 
-        predefined_counts = {
-            'pessoa1': 2,
-            'pessoa2': 0,
-            'pessoa3': 99  # não deveria influenciar o resultado
-        }
-
-        # pessoa1: 2 + 2 = 4
-        # pessoa2: 4 + 0 = 4
+        # pessoa1: 2
+        # pessoa2: 2
         # pessoa3: ignorada (sem função elegível)
-        # Var([4, 4]) = 0
+        # Var([2, 2]) = 0
 
-        score = self.alocador._quantificar_variancia_distribuicao(df, predefined_counts)
+        score = self.alocador._quantificar_variancia_distribuicao(df)
         self.assertAlmostEqual(score, 0.0)
 
     def test_colisao_proibida_respeitada(self):
