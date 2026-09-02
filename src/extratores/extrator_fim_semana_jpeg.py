@@ -162,13 +162,14 @@ class ExtratorFimSemanaJpeg(Extrator):
                 # Ordenar chaves por tamanho do nome (decrescente) para evitar falsos positivos em substrings
                 nomes_funcoes_ordenados = sorted(self.mapa_funcoes.keys(), key=len, reverse=True)
                 
-                # Normalização de aspas para facilitar o match (OCR pode confundir ' com ")
-                texto_lower_norm = texto_lower.replace("'", '"')
-                
+                # Remove aspas (OCR detecta de forma inconsistente, ex: "A Sentinela"
+                # às vezes sai sem a aspa de fechamento) para que não afetem o match.
+                texto_lower_norm = re.sub(r'[\'"]', '', texto_lower)
+
                 for nome_role_config in nomes_funcoes_ordenados:
                     # Normaliza também a chave do config (embora já deva estar ok)
-                    nome_role_config_norm = nome_role_config.replace("'", '"')
-                    
+                    nome_role_config_norm = re.sub(r'[\'"]', '', nome_role_config)
+
                     if nome_role_config_norm in texto_lower_norm:
                         chave_funcao = self.mapa_funcoes[nome_role_config]
                         
