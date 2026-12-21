@@ -1,0 +1,6 @@
+[
+  { "value": 0.25, "name": "Rare" },
+  { "value": 0.5, "name": "Occasional" },
+  { "value": 0.75, "name": "Frequent" },
+  { "value": 1, "name": "Normal" }
+]

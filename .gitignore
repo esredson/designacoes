@@ -1,11 +1,19 @@
-config/config.json
-*/__pycache__/*
+node_modules/
+dist/
+build/
+.gradle/
+local.properties
+.idea/
 .vscode/
-myenv/
-.venv/
-data/
-tests/__pycache__/*
-src/extratores/__pycache__/
-debug/
-log/*
-!log/.gitkeep
+*.apk
+*.iml
+
+# Copied from node_modules by scripts/prepare-assets.mjs
+public/ocr/
+public/fonts/
+
+# Real names never belong in this repository: keep configurations and schedules out of it.
+/config/
+/data/
+*config*.json
+!tsconfig.json

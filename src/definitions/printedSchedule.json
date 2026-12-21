@@ -1,0 +1,10 @@
+{
+  "defaultTitle": "Designações",
+  "months": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
+  "weekdays": ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"],
+  "of": "de",
+  "and": "e",
+  "to": "a",
+  "overlapNote": "* {date}: {name} também tem {roles}.",
+  "removedPerson": "Removido"
+}

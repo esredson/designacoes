@@ -1,0 +1,28 @@
+{
+  "months": {
+    "janeiro": 1, "fevereiro": 2, "março": 3, "marco": 3, "abril": 4, "maio": 5, "junho": 6,
+    "julho": 7, "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12
+  },
+  "midweek": {
+    "chairman": "Presidente",
+    "prayer": "Oração",
+    "song": "Cântico",
+    "treasures": "TESOUROS",
+    "spiritualGems": "Joias",
+    "bibleReading": "Leitura da Bíblia",
+    "fieldMinistry": "FAÇA SEU MELHOR",
+    "living": "NOSSA VIDA",
+    "bibleStudy": "Estudo\\s*.*b[ií]blico",
+    "comments": "Comentários",
+    "labels": ["Dirigente/leitor", "Estudante/ajudante", "Dirigente", "Leitor", "Estudante", "Ajudante", "Orador"]
+  },
+  "weekend": {
+    "roles": {
+      "watchtowerConductor": ["dirigente de a sentinela", "dirigente"],
+      "watchtowerReader": ["leitor de a sentinela", "leitor"],
+      "weekendChairman": ["presidente"],
+      "speaker": ["orador"]
+    },
+    "congregation": "congregação"
+  }
+}

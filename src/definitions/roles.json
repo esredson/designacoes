@@ -1,0 +1,25 @@
+{
+  "assignments": [
+    { "id": "attendant", "name": "Indicador", "icon": "pen", "legacyId": "indicador_auditorio" },
+    { "id": "microphone1", "name": "Volante 1", "icon": "microphone", "legacyId": "volante1" },
+    { "id": "microphone2", "name": "Volante 2", "icon": "microphone", "legacyId": "volante2" },
+    { "id": "audioVideo", "name": "Áudio/vídeo", "icon": "laptop", "legacyId": "audio_video" }
+  ],
+  "predefined": [
+    { "id": "midweekChairman", "name": "Presidente", "fullName": "Presidente, meio de semana", "meeting": "midweek", "legacyId": "presidente_meio_semana" },
+    { "id": "openingPrayer", "name": "Oração inicial", "meeting": "midweek", "legacyId": "oracao_inicial" },
+    { "id": "treasures", "name": "Tesouros da Palavra de Deus", "meeting": "midweek", "legacyId": "tesouros" },
+    { "id": "spiritualGems", "name": "Joias espirituais", "meeting": "midweek", "legacyId": "joias" },
+    { "id": "bibleReading", "name": "Leitura da Bíblia", "meeting": "midweek", "legacyId": "leitura_biblia" },
+    { "id": "fieldMinistry", "name": "Faça seu Melhor no Ministério", "meeting": "midweek", "multiple": true, "legacyId": "faca_seu_melhor" },
+    { "id": "livingAsChristians", "name": "Nossa Vida Cristã", "meeting": "midweek", "multiple": true, "legacyId": "nossa_vida_crista" },
+    { "id": "bibleStudy", "name": "Estudo bíblico de congregação", "meeting": "midweek", "legacyId": "estudo_biblico" },
+    { "id": "bibleStudyReader", "name": "Leitura do estudo bíblico de congregação", "meeting": "midweek", "legacyId": "leitura_estudo_biblico" },
+    { "id": "finalPrayer", "name": "Oração final", "meeting": "midweek", "legacyId": "oracao_final" },
+    { "id": "weekendChairman", "name": "Presidente", "fullName": "Presidente, fim de semana", "meeting": "weekend", "legacyId": "presidente_fim_semana" },
+    { "id": "speaker", "name": "Orador", "meeting": "weekend", "legacyId": "orador" },
+    { "id": "watchtowerConductor", "name": "Dirigente de A Sentinela", "meeting": "weekend", "legacyId": "sentinela" },
+    { "id": "watchtowerReader", "name": "Leitor de A Sentinela", "meeting": "weekend", "legacyId": "leitura_sentinela" },
+    { "id": "unavailable", "name": "Impedimento", "meeting": "any", "multiple": true, "legacyId": "impedimento" }
+  ]
+}

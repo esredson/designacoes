@@ -1,0 +1,8 @@
+{
+  "runs": 24,
+  "stepsPerRun": 10000,
+  "initialTemperature": 100,
+  "cooling": 0.995,
+  "minimumTemperature": 0.0001,
+  "scoreWeights": { "spacing": 1, "variety": 1, "workload": 1 }
+}
