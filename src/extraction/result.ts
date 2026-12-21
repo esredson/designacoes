@@ -1,9 +1,9 @@
 import { findPerson } from '../domain/names'
 import { predefinedRole, rolesOfMeeting } from '../domain/definitions'
 import { newId } from '../domain/ids'
-import type { Day, Meeting, Person, PredefinedEntry, PredefinedId } from '../domain/types'
+import type { Day, Meeting, Person, PredefinedEntry, PredefinedId, Problem } from '../domain/types'
 
-export interface ExtractionResult { days: Day[]; problems: string[] }
+export interface ExtractionResult { days: Day[]; problems: Problem[] }
 
 /** Collects what is read for one date, in the order of the meeting. */
 export class DayBuilder {

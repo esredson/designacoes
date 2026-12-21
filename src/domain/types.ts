@@ -1,4 +1,4 @@
-export type AssignmentId = 'attendant' | 'microphone1' | 'microphone2' | 'audioVideo'
+export type AssignmentId = 'attendant' | 'microphone' | 'audioVideo'
 export type PredefinedId =
   | 'midweekChairman' | 'openingPrayer' | 'treasures' | 'spiritualGems' | 'bibleReading'
   | 'fieldMinistry' | 'livingAsChristians' | 'bibleStudy' | 'bibleStudyReader' | 'finalPrayer'
@@ -19,6 +19,8 @@ export interface Config {
   title: string
   subtitle: string
   people: Person[]
+  /** How many people each assignment takes at one meeting. */
+  needed: Record<AssignmentId, number>
 }
 
 /** One person holding one predefined role on one day. */
@@ -38,8 +40,17 @@ export interface Day {
   predefined: PredefinedEntry[]
   /** Names read from the file that match nobody in the configuration. */
   unlisted: string[]
-  assigned: Partial<Record<AssignmentId, string | null>>
+  /** One entry per person needed; null while a place is open. */
+  assigned: Partial<Record<AssignmentId, (string | null)[]>>
+  /** Set when there is no meeting on this date. The reason is printed. */
+  noMeeting?: { reason: string }
 }
+
+/** Something the extraction could not make sense of. Worded by the interface, in its language. */
+export type Problem =
+  | { code: 'pdfNoText' | 'pdfNoDates' | 'pdfNoParts' | 'pdfFailed' | 'imageNoDates' | 'imageFailed' }
+  | { code: 'imageDateMissing'; number: number }
+  | { code: 'imageNotWeekend'; date: string }
 
 export type SavedStage = 'check' | 'review' | 'export'
 
@@ -50,8 +61,7 @@ export interface Schedule {
   /** False until the assignments have been generated at least once. */
   generated: boolean
   days: Day[]
-  /** Things the extraction could not make sense of. */
-  problems: string[]
+  problems: Problem[]
   /** Names at the time of the last change, so old schedules survive people being removed. */
   names: Record<string, string>
 }

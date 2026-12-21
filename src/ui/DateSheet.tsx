@@ -1,13 +1,22 @@
 import { useState } from 'preact/hooks'
-import { monthName, parseIso, shortDate, toIso, todayIso, weekdayIndex } from '../domain/dates'
+import { parseIso, toIso, todayIso, weekdayIndex } from '../domain/dates'
+import type { Day } from '../domain/types'
 import { Icon } from './icons'
-import { Sheet } from './kit'
+import { Sheet, TextRow } from './kit'
+import { useText } from './store'
 
-export function DateSheet({ title, value, taken, onPick, onClose, onRemove }: {
-  title: string; value: string | null; taken: string[]; onPick: (iso: string) => void; onClose: () => void; onRemove?: () => void
+export interface DateChoice { date: string; noMeeting: Day['noMeeting'] }
+
+/** Picks a date, and says whether there is a meeting on it. Used to add dates and to change them. */
+export function DateSheet({ title, value, taken, onSave, onClose, onRemove }: {
+  title: string; value: DateChoice | null; taken: string[]; onSave: (choice: DateChoice) => void; onClose: () => void; onRemove?: () => void
 }) {
-  const start = parseIso(value ?? taken[taken.length - 1] ?? todayIso())
+  const t = useText()
+  const start = parseIso(value?.date ?? taken[taken.length - 1] ?? todayIso())
   const [{ y, m }, setMonth] = useState({ y: start.y, m: start.m })
+  const [date, setDate] = useState(value?.date ?? null)
+  const [meeting, setMeeting] = useState(!value?.noMeeting)
+  const [reason, setReason] = useState(value?.noMeeting?.reason ?? '')
   const move = (by: number) => {
     const index = y * 12 + (m - 1) + by
     setMonth({ y: Math.floor(index / 12), m: (index % 12) + 1 })
@@ -15,24 +24,36 @@ export function DateSheet({ title, value, taken, onPick, onClose, onRemove }: {
   const length = new Date(Date.UTC(y, m, 0)).getUTCDate()
   const offset = weekdayIndex(toIso(y, m, 1))
   return (
-    <Sheet title={title} note={value ? shortDate(value) : undefined} onClose={onClose}>
+    <Sheet title={title} onClose={onClose}>
       <div class="calendar-head">
-        <button class="icon-button" aria-label="Previous month" onClick={() => move(-1)}><Icon name="back" /></button>
-        <strong aria-live="polite">{monthName(m)} {y}</strong>
-        <button class="icon-button" aria-label="Next month" onClick={() => move(1)}><Icon name="chevron" /></button>
+        <button class="icon-button" aria-label={t.previousMonth} onClick={() => move(-1)}><Icon name="back" /></button>
+        <strong aria-live="polite">{t.monthYear(y, m)}</strong>
+        <button class="icon-button" aria-label={t.nextMonth} onClick={() => move(1)}><Icon name="chevron" /></button>
       </div>
       <div class="calendar">
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span class="calendar-weekday" key={d}>{d}</span>)}
+        {t.weekdays.map((d) => <span class="calendar-weekday" key={d}>{d}</span>)}
         {Array.from({ length }, (_, i) => {
           const iso = toIso(y, m, i + 1)
-          const current = iso === value
           return (
-            <button key={iso} class="calendar-day" style={i === 0 ? { gridColumnStart: offset + 1 } : undefined}
-              aria-label={shortDate(iso)} aria-pressed={current} disabled={!current && taken.includes(iso)} onClick={() => onPick(iso)}>{i + 1}</button>
+            <button key={iso} class="calendar-day" style={i === 0 ? { gridColumnStart: offset + 1 } : undefined} data-date={iso}
+              aria-label={t.shortDate(iso)} aria-pressed={iso === date} disabled={iso !== value?.date && taken.includes(iso)} onClick={() => setDate(iso)}>{i + 1}</button>
           )
         })}
       </div>
-      {onRemove && <button class="button is-danger" onClick={onRemove}><Icon name="trash" />Remove this date</button>}
+      <div class="choice" role="radiogroup" aria-label={t.isThereMeeting}>
+        <button role="radio" aria-checked={meeting} onClick={() => setMeeting(true)}>{t.meeting}</button>
+        <button role="radio" aria-checked={!meeting} onClick={() => setMeeting(false)}>{t.noMeeting}</button>
+      </div>
+      {!meeting && (
+        <div class="reason">
+          <TextRow label={t.reason} value={reason} placeholder={t.reasonHint} onInput={setReason} />
+          <p class="hint">{t.reasonNote}</p>
+        </div>
+      )}
+      <button class="button is-primary" disabled={!date} onClick={() => onSave({ date: date!, noMeeting: meeting ? undefined : { reason: reason.trim() } })}>
+        {value ? t.save : t.addDate}
+      </button>
+      {onRemove && <button class="button is-danger" onClick={onRemove}><Icon name="trash" />{t.removeDate}</button>}
     </Sheet>
   )
 }

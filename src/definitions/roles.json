@@ -1,9 +1,8 @@
 {
   "assignments": [
-    { "id": "attendant", "name": "Indicador", "icon": "pen", "legacyId": "indicador_auditorio" },
-    { "id": "microphone1", "name": "Volante 1", "icon": "microphone", "legacyId": "volante1" },
-    { "id": "microphone2", "name": "Volante 2", "icon": "microphone", "legacyId": "volante2" },
-    { "id": "audioVideo", "name": "Áudio/vídeo", "icon": "laptop", "legacyId": "audio_video" }
+    { "id": "attendant", "name": "Indicador", "icon": "pen", "defaultPeople": 1, "legacyIds": ["indicador_auditorio"] },
+    { "id": "microphone", "name": "Volante", "icon": "microphone", "defaultPeople": 2, "legacyIds": ["volante1", "volante2", "microphone1", "microphone2"] },
+    { "id": "audioVideo", "name": "Áudio/vídeo", "icon": "laptop", "defaultPeople": 1, "legacyIds": ["audio_video"] }
   ],
   "predefined": [
     { "id": "midweekChairman", "name": "Presidente", "fullName": "Presidente, meio de semana", "meeting": "midweek", "legacyId": "presidente_meio_semana" },

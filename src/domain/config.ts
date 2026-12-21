@@ -1,15 +1,18 @@
-import { ASSIGNMENTS, FREQUENCIES, PREDEFINED, PRINTED } from './definitions'
+import { ASSIGNMENTS, FREQUENCIES, MAX_PEOPLE, PREDEFINED, PRINTED } from './definitions'
 import { newId } from './ids'
+import { defaultCounts, type Counts } from './slots'
 import type { AssignmentId, Config, Person, PredefinedId } from './types'
 
-export const emptyConfig = (): Config => ({ title: PRINTED.defaultTitle, subtitle: '', people: [] })
+export const emptyConfig = (): Config => ({ title: PRINTED.defaultTitle, subtitle: '', people: [], needed: defaultCounts() })
 
 const FORMAT = 'smart-assignments/config'
 
 export const exportConfig = (config: Config) =>
-  JSON.stringify({ format: FORMAT, version: 1, ...config, people: config.people.filter((p) => p.name.trim()) }, null, 2)
+  JSON.stringify({ format: FORMAT, version: 2, ...config, people: config.people.filter((p) => p.name.trim()) }, null, 2)
 
-export class ImportError extends Error {}
+export class ImportError extends Error {
+  constructor(readonly code: 'notJson' | 'notConfig' | 'noPeople') { super(code) }
+}
 
 const nearestFrequency = (value: unknown) => {
   const n = typeof value === 'number' && value > 0 ? value : 1
@@ -21,15 +24,28 @@ const text = (v: unknown) => (typeof v === 'string' ? v : '')
 /** Reads a configuration exported by this app, or the config.json of the Python version. */
 export function importConfig(json: string): Config {
   let raw: Record<string, unknown>
-  try { raw = record(JSON.parse(json.replace(/^\uFEFF/, ''))) } catch { throw new ImportError('This file is not valid JSON.') }
+  try { raw = record(JSON.parse(json.replace(/^\uFEFF/, ''))) } catch { throw new ImportError('notJson') }
   const config = raw.format === FORMAT ? readCurrent(raw) : raw.funcional ? readLegacy(raw) : null
-  if (!config) throw new ImportError('This file is not a Smart Assignments configuration.')
-  if (!config.people.length) throw new ImportError('This configuration has no people in it.')
+  if (!config) throw new ImportError('notConfig')
+  if (!config.people.length) throw new ImportError('noPeople')
   return config
 }
 
-function readCurrent(raw: Record<string, unknown>): Config {
-  const assignments = new Set(ASSIGNMENTS.map((a) => a.id))
+/** Assignment ids in any form that was ever saved, without repeats and in order. */
+export const readAssignments = (list: unknown): AssignmentId[] =>
+  ASSIGNMENTS.filter((a) => Array.isArray(list) && [a.id, ...a.legacyIds].some((id) => list.includes(id))).map((a) => a.id)
+
+function readCounts(value: unknown): Counts {
+  const given = record(value), counts = defaultCounts()
+  for (const { id } of ASSIGNMENTS) {
+    const n = given[id]
+    if (typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= MAX_PEOPLE) counts[id] = n
+  }
+  return counts
+}
+
+/** Also brings a configuration saved by an earlier version of the app up to date. */
+export function readCurrent(raw: Record<string, unknown>): Config {
   const predefined = new Set(PREDEFINED.map((p) => p.id))
   const seen = new Set<string>()
   const people = (Array.isArray(raw.people) ? raw.people : []).map(record).filter((p) => text(p.name).trim()).map((p): Person => {
@@ -40,12 +56,12 @@ function readCurrent(raw: Record<string, unknown>): Config {
       id,
       name: text(p.name).trim(),
       ...(text(p.scheduleName).trim() ? { scheduleName: text(p.scheduleName).trim() } : {}),
-      assignments: (Array.isArray(p.assignments) ? p.assignments : []).filter((a): a is AssignmentId => assignments.has(a)),
+      assignments: readAssignments(p.assignments),
       frequency: nearestFrequency(p.frequency),
       recurring: (Array.isArray(p.recurring) ? p.recurring : []).filter((r): r is PredefinedId => predefined.has(r)),
     }
   })
-  return { title: text(raw.title), subtitle: text(raw.subtitle), people }
+  return { title: text(raw.title), subtitle: text(raw.subtitle), people, needed: readCounts(raw.needed) }
 }
 
 function readLegacy(raw: Record<string, unknown>): Config {
@@ -60,13 +76,13 @@ function readLegacy(raw: Record<string, unknown>): Config {
       id,
       name: text(p.nome).trim() || id,
       ...(alias ? { scheduleName: alias } : {}),
-      assignments: ASSIGNMENTS.filter((a) => {
-        const list = record(roles[a.legacyId]).pessoas
+      assignments: ASSIGNMENTS.filter((a) => a.legacyIds.some((legacy) => {
+        const list = record(roles[legacy]).pessoas
         return Array.isArray(list) && list.includes(id)
-      }).map((a) => a.id),
+      })).map((a) => a.id),
       frequency: nearestFrequency(p.peso),
       recurring: PREDEFINED.filter((r) => record(types[r.legacyId]).pessoa === id).map((r) => r.id),
     }
   })
-  return { title: text(general.titulo), subtitle: text(general.subtitulo), people }
+  return { title: text(general.titulo), subtitle: text(general.subtitulo), people, needed: defaultCounts() }
 }

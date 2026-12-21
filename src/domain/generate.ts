@@ -1,13 +1,15 @@
 import { ASSIGNMENTS, BALANCING } from './definitions'
 import { overlapFor } from './conflicts'
+import { cheapestCover } from './cover'
 import { totalScore, type Candidate, type Grid } from './score'
-import type { AssignmentId, Day, Person } from './types'
+import { meetingsOf, slotsFor, type Counts } from './slots'
+import type { Day, Person } from './types'
 
 export interface GenerationProgress {
   phase: 'availability' | 'balancing' | 'done'
   run: number
   runs: number
-  /** Best arrangement so far: person ids by day and assignment. */
+  /** Best arrangement so far: person ids by meeting and place. */
   best: (string | null)[][]
 }
 
@@ -27,47 +29,30 @@ const BLOCKED = -1
  * overlaps are used only on days where the assignments cannot be covered without them: the
  * lowest possible number per day is worked out first, and balancing never goes above it.
  */
-export async function generate(days: Day[], people: Person[], options: GenerateOptions = {}): Promise<Day[]> {
+export async function generate(allDays: Day[], people: Person[], needed: Counts, options: GenerateOptions = {}): Promise<Day[]> {
+  const days = meetingsOf(allDays)
   const random = options.random ?? Math.random
   const runs = options.runs ?? BALANCING.runs
-  const slots = ASSIGNMENTS.map((a) => a.id)
+  const slots = slotsFor(needed)
+  const roleIds = ASSIGNMENTS.map((a) => a.id)
+  const roles = slots.map((s) => roleIds.indexOf(s.role))
   const pick = (n: number) => Math.floor(random() * n)
 
-  const eligible = slots.map((a) => people.flatMap((p, i) => (p.assignments.includes(a) ? [i] : [])))
+  const eligible = slots.map((s) => people.flatMap((p, i) => (p.assignments.includes(s.role) ? [i] : [])))
   const candidates: Candidate[] = people.map((p) => ({
     frequency: p.frequency,
-    assignments: p.assignments.map((a) => slots.indexOf(a)),
+    assignments: p.assignments.map((a) => roleIds.indexOf(a)),
   }))
 
-  // cost[day][assignment][person]: 0 free, 1 avoidable overlap, BLOCKED otherwise
-  const cost = days.map((day) => slots.map((a, s) => people.map((p, i) => {
+  // cost[day][place][person]: 0 free, 1 avoidable overlap, BLOCKED otherwise
+  const cost = days.map((day) => slots.map((slot, s) => people.map((p, i) => {
     if (!eligible[s].includes(i)) return BLOCKED
-    const overlap = overlapFor(day, p.id, a)
+    const overlap = overlapFor(day, p.id, slot.role)
     return !overlap ? 0 : overlap.level === 'avoidable' ? 1 : BLOCKED
   })))
 
-  /** Cheapest way to cover one day, found exhaustively, with ties broken at random. */
-  const solveDay = (d: number): { row: Int16Array; cost: number } => {
-    const order = slots.map((_, s) => s)
-      .map((s) => ({ s, options: eligible[s].filter((p) => cost[d][s][p] !== BLOCKED).map((p) => ({ p, c: cost[d][s][p], r: random() })).sort((a, b) => a.c - b.c || a.r - b.r) }))
-      .sort((a, b) => a.options.length - b.options.length)
-    const row = new Int16Array(slots.length).fill(-1)
-    let best = row.slice(), bestCost = Infinity
-    const visit = (i: number, spent: number) => {
-      if (spent >= bestCost) return
-      if (i === order.length) { best = row.slice(); bestCost = spent; return }
-      const { s, options } = order[i]
-      for (const { p, c } of options) {
-        if (row.includes(p)) continue
-        row[s] = p
-        visit(i + 1, spent + c)
-        row[s] = -1
-      }
-      visit(i + 1, spent + EMPTY)
-    }
-    visit(0, 0)
-    return { row: best, cost: bestCost }
-  }
+  /** The best way to cover one day, with ties broken at random. */
+  const solveDay = (d: number) => cheapestCover(cost[d].map((row) => row.map((c) => (c === BLOCKED ? Infinity : c))), EMPTY, random)
 
   const toIds = (grid: Grid) => grid.map((row) => [...row].map((p) => (p < 0 ? null : people[p].id)))
 
@@ -80,6 +65,8 @@ export async function generate(days: Day[], people: Person[], options: GenerateO
       if (current === incoming || current < 0 || cost[d][s][incoming] === BLOCKED) continue
 
       const other = grid[d].indexOf(incoming)
+      // Two people in the same role trading places changes nothing.
+      if (other >= 0 && roles[other] === roles[s]) continue
       let change = cost[d][s][incoming] - cost[d][s][current]
       if (other >= 0) {
         if (cost[d][other][current] === BLOCKED) continue
@@ -97,18 +84,18 @@ export async function generate(days: Day[], people: Person[], options: GenerateO
 
   const progress = (p: GenerationProgress) => options.onProgress?.(p)
 
-  let best: Grid = days.map((_, d) => solveDay(d).row)
-  let bestScore = totalScore(best, candidates)
+  let best: Grid = days.map((_, d) => solveDay(d))
+  let bestScore = totalScore(best, candidates, roles)
   await progress({ phase: 'availability', run: 0, runs, best: toIds(best) })
 
   for (let run = 1; run <= runs && days.length; run++) {
-    let current: Grid = days.map((_, d) => solveDay(d).row)
-    let score = totalScore(current, candidates)
+    let current: Grid = days.map((_, d) => solveDay(d))
+    let score = totalScore(current, candidates, roles)
     let temperature = BALANCING.initialTemperature
     if (score < bestScore) { best = current; bestScore = score }
     for (let step = 0; step < BALANCING.stepsPerRun && temperature >= BALANCING.minimumTemperature; step++) {
       const next = neighbour(current)
-      const nextScore = totalScore(next, candidates)
+      const nextScore = totalScore(next, candidates, roles)
       const delta = nextScore - score
       if (delta < 0 || random() < Math.exp(-delta / temperature)) {
         current = next
@@ -122,8 +109,13 @@ export async function generate(days: Day[], people: Person[], options: GenerateO
 
   const ids = toIds(best)
   await progress({ phase: 'done', run: runs, runs, best: ids })
-  return days.map((day, d) => ({
-    ...day,
-    assigned: Object.fromEntries(slots.map((a, s) => [a, ids[d][s]])) as Record<AssignmentId, string | null>,
-  }))
+  return allDays.map((day) => {
+    const d = days.indexOf(day)
+    if (d < 0) return { ...day, assigned: {} }
+    const assigned: Day['assigned'] = {}
+    slots.forEach((slot, s) => { (assigned[slot.role] ??= []).push(ids[d][s]) })
+    // Open places go last within a role.
+    for (const list of Object.values(assigned)) list.sort((a, b) => Number(a === null) - Number(b === null))
+    return { ...day, assigned }
+  })
 }

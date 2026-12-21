@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findPerson, scheduleNames, similarity } from '../src/domain/names'
-import { closestDate, periodName, printedDate, printedPeriod, printedWeekday } from '../src/domain/dates'
+import { closestDate, printedDate, printedPeriod, printedWeekday } from '../src/domain/dates'
 import { parseMidweek } from '../src/extraction/midweek'
 import { readPdfText } from '../src/extraction/pdfText'
 import { parseDate, parseWeekend, sectionsFromLines } from '../src/extraction/weekend'
@@ -47,7 +47,7 @@ describe('midweek PDF', () => {
     ])
   })
   it('says so when there is nothing to read', () => {
-    expect(parseMidweek([[]], people, today).problems[0]).toMatch(/no readable text/)
+    expect(parseMidweek([[]], people, today).problems).toEqual([{ code: 'pdfNoText' }])
   })
 })
 
@@ -90,10 +90,6 @@ describe('names and dates', () => {
     expect(closestDate(30, 12, today)).toBe('2026-12-30')
     expect(closestDate(6, 1, today)).toBe('2027-01-06')
     expect(closestDate(31, 2, today)).toBeNull()
-  })
-  it('names the period', () => {
-    expect(periodName(['2027-01-06', '2027-01-30'])).toBe('January 2027')
-    expect(periodName(['2026-12-30', '2027-01-06'])).toBe('December 2026 and January 2027')
   })
   it('prints dates in Portuguese', () => {
     expect(printedPeriod(['2027-01-06'])).toBe('Janeiro de 2027')

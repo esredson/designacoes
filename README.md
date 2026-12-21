@@ -1,6 +1,6 @@
 # Smart Assignments
 
-An Android app that hands out the congregation's support assignments (Indicador, Volante 1, Volante 2, Áudio/vídeo). It reads who already has a part in each meeting from the midweek PDF and the weekend image, and spreads the assignments fairly around that.
+An Android app that hands out the congregation's support assignments (Indicador, Volante, Áudio/vídeo). It reads who already has a part in each meeting from the midweek PDF and the weekend image, and spreads the assignments fairly around that.
 
 Everything happens on the phone. The app has no internet permission.
 
@@ -8,14 +8,14 @@ Everything happens on the phone. The app has no internet permission.
 
 1. **Attach** the midweek PDF, the weekend image, or both.
 2. **Extract**: the app reads the dates and the roles in the files.
-3. **Check** what was read. Dates and names can be changed, and dates or roles added or removed.
+3. **Check** what was read. Dates and names can be changed, and dates or roles added or removed. A date can be marked as having no meeting, with a reason that is printed.
 4. **Generate** the assignments.
-5. **Review** them and change what you like.
+5. **Review** them in a table and change what you like.
 6. **Export** to PDF. The PDF is made on the spot and saved where you choose.
 
-The start screen also leads to the configuration (people, what each can do, how often, recurring roles, import and export) and to previous schedules. Importing accepts the `config.json` of the earlier Python version.
+The start screen also leads to the configuration (people, what each can do, how often, recurring roles, how many people each assignment takes per meeting, import and export) and to previous schedules. Importing accepts the `config.json` of the earlier Python version.
 
-The interface is in English. Role names, the files read and the printed schedule are in Portuguese.
+The interface is in English or Portuguese, chosen with the flag on every screen. Role names, the files read and the printed schedule are in Portuguese.
 
 ## Overlaps
 
@@ -24,7 +24,7 @@ The interface is in English. Role names, the files read and the printed schedule
 | Avoidable | Faça seu Melhor no Ministério, Oração final | Used only if the day cannot be covered otherwise. Reported in the review, and marked with an asterisk and a note in the PDF |
 | Prohibited | The other roles | Never generated. If nobody is left, the assignment stays open and is reported |
 
-Oração inicial and Oração final do not clash with the two Volante assignments.
+Oração inicial and Oração final do not clash with Volante.
 
 ## Fixed definitions
 
@@ -32,7 +32,7 @@ They are JSON files in `src/definitions/`: roles, collisions, frequencies, balan
 
 ## Balancing
 
-Simulated annealing, as in the Python version, with the same three scores: spacing between a person's assignments, variety among them, and workload weighted by frequency. It now runs 24 times from different starting points and keeps the best result.
+Simulated annealing, as in the Python version, with the same three scores: spacing between a person's assignments, variety among them (counted per place, since Volante has two), and workload weighted by frequency. It now runs 24 times from different starting points and keeps the best result.
 
 ## Building
 

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks'
-import { emptyConfig } from '../domain/config'
+import { emptyConfig, readCurrent } from '../domain/config'
+import { migrateSchedules } from '../domain/migrate'
 import { scheduleNames } from '../domain/names'
 import type { Config, Schedule } from '../domain/types'
+import { TEXTS, type Language, type Text } from './i18n'
 
 /** Configuration and schedules live in the app's private storage on the phone, nowhere else. */
 function load<T>(key: string, fallback: T): T {
@@ -13,8 +15,14 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-interface State { config: Config; schedules: Schedule[] }
-let state: State = { config: load('config', emptyConfig()), schedules: load<Schedule[]>('schedules', []) }
+interface State { config: Config; schedules: Schedule[]; language: Language }
+let state: State = {
+  config: readCurrent({ ...load('config', emptyConfig()) }),
+  schedules: migrateSchedules(load('schedules', [])),
+  language: load<Language>('language', 'en') === 'pt' ? 'pt' : 'en',
+}
+const markLanguage = () => { document.documentElement.lang = state.language === 'pt' ? 'pt-BR' : 'en' }
+markLanguage()
 const listeners = new Set<() => void>()
 
 function update(next: Partial<State>) {
@@ -36,6 +44,8 @@ export function useStore(): State {
 }
 
 export const getState = () => state
+export const useText = (): Text => TEXTS[useStore().language]
+export const setLanguage = (language: Language) => { update({ language }); markLanguage() }
 export const setConfig = (config: Config) => update({ config })
 export const setSchedules = (schedules: Schedule[]) => update({ schedules })
 

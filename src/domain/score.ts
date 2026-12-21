@@ -1,8 +1,9 @@
 import { BALANCING } from './definitions'
 
-/** rows × assignments; each cell is an index into the people, or -1 when empty. */
+/** meetings × places to fill; each cell is an index into the people, or -1 when empty. */
 export type Grid = Int16Array[]
 
+/** `assignments` are indexes into the roles. */
 export interface Candidate { frequency: number; assignments: number[] }
 
 const variance = (values: number[]) => {
@@ -25,10 +26,19 @@ export function spacingScore(grid: Grid, people: Candidate[]): number {
   return people.length ? total / people.length : 0
 }
 
-/** Penalises doing one kind of assignment far more than the others the person can do. */
-export function varietyScore(grid: Grid, people: Candidate[]): number {
-  const counts = people.map((p) => new Map(p.assignments.map((a) => [a, 0])))
-  for (const row of grid) row.forEach((p, a) => { if (p >= 0 && counts[p].has(a)) counts[p].set(a, counts[p].get(a)! + 1) })
+/**
+ * Penalises doing one kind of assignment far more than the others the person can do.
+ * `roles` tells which role each column is. A role with two places a day comes up twice as
+ * often, so counts are taken per place.
+ */
+export function varietyScore(grid: Grid, people: Candidate[], roles: number[]): number {
+  const places = new Map<number, number>()
+  for (const r of roles) places.set(r, (places.get(r) ?? 0) + 1)
+  const counts = people.map((p) => new Map(p.assignments.filter((r) => places.has(r)).map((r) => [r, 0])))
+  for (const row of grid) row.forEach((p, column) => {
+    const role = roles[column]
+    if (p >= 0 && counts[p].has(role)) counts[p].set(role, counts[p].get(role)! + 1 / places.get(role)!)
+  })
   return average(counts.filter((c) => c.size).map((c) => variance([...c.values()])))
 }
 
@@ -41,7 +51,7 @@ export function workloadScore(grid: Grid, people: Candidate[]): number {
   return weighted.length ? variance(weighted) : 0
 }
 
-export function totalScore(grid: Grid, people: Candidate[]): number {
+export function totalScore(grid: Grid, people: Candidate[], roles: number[]): number {
   const w = BALANCING.scoreWeights
-  return w.spacing * spacingScore(grid, people) + w.variety * varietyScore(grid, people) + w.workload * workloadScore(grid, people)
+  return w.spacing * spacingScore(grid, people) + w.variety * varietyScore(grid, people, roles) + w.workload * workloadScore(grid, people)
 }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import type { Schedule } from '../domain/types'
 import { createPdf } from '../pdf/createPdf'
-import { getState } from './store'
+import { getState, useText } from './store'
 
 export function ExportStage({ schedule, onReady }: { schedule: Schedule; onReady: (bytes: Uint8Array | null) => void }) {
+  const t = useText()
   const pages = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'working' | 'ready' | 'failed'>('working')
   useEffect(() => {
@@ -39,8 +40,8 @@ export function ExportStage({ schedule, onReady }: { schedule: Schedule; onReady
   }, [schedule])
   return (
     <>
-      <p class="lead">{state === 'failed' ? 'The preview could not be drawn.' : 'This is the page you will get. It is made fresh each time and not kept in the app.'}</p>
-      <div class="preview" ref={pages} role="img" aria-label="Preview of the PDF" />
+      <p class="lead">{state === 'failed' ? t.previewFailed : t.exportLead}</p>
+      <div class="preview" ref={pages} role="img" aria-label={t.previewLabel} />
     </>
   )
 }

@@ -7,11 +7,12 @@ import sourceDocumentsJson from '../definitions/sourceDocuments.json'
 import type { AssignmentId, Meeting, PredefinedId } from './types'
 
 // The interface is in English; role names and everything printed are data, in Portuguese.
-export interface AssignmentRole { id: AssignmentId; name: string; icon: 'pen' | 'microphone' | 'laptop'; legacyId: string }
+export interface AssignmentRole { id: AssignmentId; name: string; icon: 'pen' | 'microphone' | 'laptop'; defaultPeople: number; legacyIds: string[] }
 export interface PredefinedRole { id: PredefinedId; name: string; fullName?: string; meeting: Meeting | 'any'; multiple?: boolean; legacyId: string }
 
 export const ASSIGNMENTS = rolesJson.assignments as AssignmentRole[]
 export const PREDEFINED = rolesJson.predefined as PredefinedRole[]
+export const MAX_PEOPLE = 3
 export const FREQUENCIES = frequenciesJson
 export const BALANCING = balancingJson
 export const SOURCE = sourceDocumentsJson

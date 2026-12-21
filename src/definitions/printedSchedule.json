@@ -6,5 +6,6 @@
   "and": "e",
   "to": "a",
   "overlapNote": "* {date}: {name} também tem {roles}.",
+  "noMeeting": "Não haverá reunião",
   "removedPerson": "Removido"
 }

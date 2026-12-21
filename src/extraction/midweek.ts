@@ -1,7 +1,7 @@
 import { SOURCE } from '../domain/definitions'
 import { closestDate } from '../domain/dates'
 import { findPerson, firstName, fold, similarity } from '../domain/names'
-import type { Person } from '../domain/types'
+import type { Person, Problem } from '../domain/types'
 import { DayBuilder, type ExtractionResult } from './result'
 
 /** A run of text on the page. `blank` marks whitespace found between two runs. */
@@ -204,13 +204,11 @@ export function parseMidweek(pages: TextPiece[][], people: Person[], today: stri
     }
   }
 
-  const problems: string[] = []
+  const problems: Problem[] = []
   if (!builders.size) {
-    problems.push(pages.every((p) => !p.length)
-      ? 'The PDF has no readable text. It may be a scanned picture.'
-      : 'No dates were found in the PDF.')
+    problems.push({ code: pages.every((p) => !p.length) ? 'pdfNoText' : 'pdfNoDates' })
   } else if (!sectionStarted) {
-    problems.push('The PDF has dates, but none of the expected meeting parts.')
+    problems.push({ code: 'pdfNoParts' })
   }
   return { days: [...builders.values()].map((b) => b.build()), problems }
 }

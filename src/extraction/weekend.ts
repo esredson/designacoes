@@ -1,7 +1,7 @@
 import { SOURCE } from '../domain/definitions'
 import { closestDate, weekdayIndex } from '../domain/dates'
 import { fold, similarity } from '../domain/names'
-import type { Person, PredefinedId } from '../domain/types'
+import type { Person, PredefinedId, Problem } from '../domain/types'
 import { DayBuilder, type ExtractionResult } from './result'
 
 export interface Section { dateText: string; lines: string[] }
@@ -48,14 +48,14 @@ function readName(role: PredefinedId, rest: string): string {
 }
 
 export function parseWeekend(sections: Section[], people: Person[], today: string): ExtractionResult {
-  const problems: string[] = []
+  const problems: Problem[] = []
   const builders = new Map<string, DayBuilder>()
   sections.forEach((section, i) => {
     const date = parseDate(section.dateText, today)
     const found = section.lines.map(readRole).filter((r) => r !== null)
     if (!date) {
       // Coloured bars without any role under them are decoration, not a meeting.
-      if (found.length) problems.push(`Meeting ${i + 1} in the image has no readable date, so it was left out.`)
+      if (found.length) problems.push({ code: 'imageDateMissing', number: i + 1 })
       return
     }
     const day = builders.get(date) ?? new DayBuilder(date, 'weekend', people)
@@ -65,11 +65,11 @@ export function parseWeekend(sections: Section[], people: Person[], today: strin
       if (name.length > 2) day.add(role, name)
     }
   })
-  if (!builders.size) problems.push('No dates were found in the image.')
+  if (!builders.size) problems.push({ code: 'imageNoDates' })
   const days = [...builders.values()].map((b) => b.build())
   for (const day of days) {
     const weekday = weekdayIndex(day.date)
-    if (weekday !== 0 && weekday !== 6) problems.push(`A date read from the image (${day.date.slice(8)}/${day.date.slice(5, 7)}) is not on a weekend. Check it.`)
+    if (weekday !== 0 && weekday !== 6) problems.push({ code: 'imageNotWeekend', date: day.date })
   }
   return { days, problems }
 }

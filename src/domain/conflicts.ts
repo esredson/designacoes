@@ -1,4 +1,5 @@
-import { ASSIGNMENTS, AVOIDABLE, PROHIBITED } from './definitions'
+import { AVOIDABLE, PROHIBITED } from './definitions'
+import { meetingsOf, personIn, type Slot } from './slots'
 import type { AssignmentId, Day, PredefinedId } from './types'
 
 export type OverlapLevel = 'prohibited' | 'avoidable'
@@ -15,21 +16,21 @@ export function overlapFor(day: Day, personId: string, assignment: AssignmentId)
 
 export interface DayIssue {
   day: Day
-  assignment: AssignmentId
+  slot: Slot
   personId: string | null
   /** null when the issue is that nobody is assigned */
   overlap: Overlap | null
 }
 
 /** Everything about the generated assignments that the user should know, in reading order. */
-export function findIssues(days: Day[]): DayIssue[] {
+export function findIssues(days: Day[], slots: Slot[]): DayIssue[] {
   const issues: DayIssue[] = []
-  for (const day of days) {
-    for (const { id } of ASSIGNMENTS) {
-      const personId = day.assigned[id] ?? null
-      if (!personId) { issues.push({ day, assignment: id, personId: null, overlap: null }); continue }
-      const overlap = overlapFor(day, personId, id)
-      if (overlap) issues.push({ day, assignment: id, personId, overlap })
+  for (const day of meetingsOf(days)) {
+    for (const slot of slots) {
+      const personId = personIn(day, slot)
+      if (!personId) { issues.push({ day, slot, personId: null, overlap: null }); continue }
+      const overlap = overlapFor(day, personId, slot.role)
+      if (overlap) issues.push({ day, slot, personId, overlap })
     }
   }
   return issues

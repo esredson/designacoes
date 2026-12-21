@@ -1,32 +1,30 @@
 import { Icon } from './icons'
+import { LanguageButton } from './Language'
+import { useText } from './store'
 
-export const STAGES = [
-  { short: 'Attach', name: 'Attach the files' },
-  { short: 'Extract', name: 'Read the files' },
-  { short: 'Check', name: 'Check the extraction' },
-  { short: 'Generate', name: 'Generate the assignments' },
-  { short: 'Review', name: 'Review the assignments' },
-  { short: 'Export', name: 'Export to PDF' },
-]
 export type Stage = 1 | 2 | 3 | 4 | 5 | 6
 
 export function Stepper({ stage, reachable, onGo, onClose }: { stage: Stage; reachable: Stage[]; onGo: (s: Stage) => void; onClose: () => void }) {
+  const t = useText()
   return (
     <header class="stepper">
       <div class="stepper-top">
-        <h1>{STAGES[stage - 1].name}</h1>
-        <button class="icon-button" aria-label="Close and go to the start" onClick={onClose}><Icon name="close" /></button>
+        <h1>{t.stages[stage - 1]}</h1>
+        <div class="head-tools">
+          <LanguageButton />
+          <button class="icon-button" aria-label={t.closeFlow} onClick={onClose}><Icon name="close" /></button>
+        </div>
       </div>
       <ol>
-        {STAGES.map((s, i) => {
+        {t.stages.map((name, i) => {
           const n = (i + 1) as Stage
           const state = n === stage ? 'is-current' : n < stage ? 'is-done' : ''
           const inside = n < stage ? <Icon name="check" size={15} /> : <b>{n}</b>
           return (
             <li key={n} class={state} aria-current={n === stage ? 'step' : undefined}>
               {n !== stage && reachable.includes(n)
-                ? <button aria-label={`Step ${n}, ${s.name}`} onClick={() => onGo(n)}>{inside}</button>
-                : <span aria-label={`Step ${n}, ${s.name}`}>{inside}{n === stage && <em>{s.short}</em>}</span>}
+                ? <button aria-label={t.step(n, name)} onClick={() => onGo(n)}>{inside}</button>
+                : <span aria-label={t.step(n, name)}>{inside}{n === stage && <em>{t.stagesShort[i]}</em>}</span>}
             </li>
           )
         })}

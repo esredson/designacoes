@@ -1,21 +1,21 @@
 {
   "prohibited": {
-    "midweekChairman": ["attendant", "microphone1", "microphone2", "audioVideo"],
+    "midweekChairman": ["attendant", "microphone", "audioVideo"],
     "openingPrayer": ["attendant", "audioVideo"],
-    "treasures": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "spiritualGems": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "bibleReading": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "livingAsChristians": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "bibleStudy": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "bibleStudyReader": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "weekendChairman": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "speaker": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "watchtowerConductor": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "watchtowerReader": ["attendant", "microphone1", "microphone2", "audioVideo"],
-    "unavailable": ["attendant", "microphone1", "microphone2", "audioVideo"]
+    "treasures": ["attendant", "microphone", "audioVideo"],
+    "spiritualGems": ["attendant", "microphone", "audioVideo"],
+    "bibleReading": ["attendant", "microphone", "audioVideo"],
+    "livingAsChristians": ["attendant", "microphone", "audioVideo"],
+    "bibleStudy": ["attendant", "microphone", "audioVideo"],
+    "bibleStudyReader": ["attendant", "microphone", "audioVideo"],
+    "weekendChairman": ["attendant", "microphone", "audioVideo"],
+    "speaker": ["attendant", "microphone", "audioVideo"],
+    "watchtowerConductor": ["attendant", "microphone", "audioVideo"],
+    "watchtowerReader": ["attendant", "microphone", "audioVideo"],
+    "unavailable": ["attendant", "microphone", "audioVideo"]
   },
   "avoidable": {
-    "fieldMinistry": ["attendant", "microphone1", "microphone2", "audioVideo"],
+    "fieldMinistry": ["attendant", "microphone", "audioVideo"],
     "finalPrayer": ["attendant", "audioVideo"]
   }
 }
